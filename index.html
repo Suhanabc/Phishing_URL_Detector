@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>🔍 Phishing URL Detector</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f9f9f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            flex-direction: column;
+        }
+        h1 {
+            color: #333;
+        }
+        input {
+            padding: 10px;
+            width: 300px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Phishing URL Detector</h1>
+    <input type="text" id="urlInput" placeholder="Enter URL here" />
+    <button onclick="checkURL()">Check</button>
+    <p id="result"></p>
+
+    <script>
+        function checkURL() {
+            const userInput = document.getElementById("urlInput").value;
+
+            fetch("http://127.0.0.1:8000/predict", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ url: userInput })
+            })
+            .then(res => res.json())
+            .then(data => { 
+                console.log(data);  // debug in console
+
+                const resultDiv = document.getElementById("result");
+                if (data.prediction === 1) {
+                    resultDiv.innerHTML = "❌ Phishing Website Detected!";
+                    resultDiv.style.color = "red";
+                } else {
+                    resultDiv.innerHTML = "✅ Safe Website";
+                    resultDiv.style.color = "green";
+                }
+            })
+            .catch(err => {
+                console.error("Error connecting to backend:", err);
+                document.getElementById("result").innerHTML = "⚠️ Error connecting to backend";
+            });
+        }
+    </script>
+</body>
+</html>
+
+
